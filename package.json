@@ -1,0 +1,18 @@
+{
+  "name": "drone-2dof",
+  "version": "1.0.0",
+  "description": "Drone 2 DOF Flight Instrument & Telemetry Dashboard",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "install-serial": "npm install serialport"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0"
+  },
+  "author": "Scientech",
+  "license": "MIT"
+}

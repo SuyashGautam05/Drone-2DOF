@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Scientech 2 DOF — Flight Telemetry Dashboard</title>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── Connection Bar ──────────────────────────────────────────────────────── -->
+<div class="conn-bar">
+  <div class="brand">
+    <img style="height: 70px;" src="../{src,assets}/Scientech logo-2.png" alt="">
+    <!-- <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+      <path d="M2 17l10 5 10-5"/>
+      <path d="M2 12l10 5 10-5"/>
+    </svg> -->
+    <span class="brand-name">Scientech 2 DOF</span>
+  </div>
+
+  <div class="conn-left">
+    <div class="conn-group">
+      <label>PORT</label>
+      <select id="port-select"><option value="">Select Port</option></select>
+    </div>
+
+    <div class="conn-group">
+      <label>BAUD RATE</label>
+      <select id="baud-select">
+        <option value="1200">1200</option>
+        <option value="2400">2400</option>
+        <option value="4800">4800</option>
+        <option value="9600">9600</option>
+        <option value="14400">14400</option>
+        <option value="19200">19200</option>
+        <option value="28800">28800</option>
+        <option value="38400">38400</option>
+        <option value="57600">57600</option>
+        <option value="115200" selected>115200</option>
+        <option value="230400">230400</option>
+        <option value="250000">250000</option>
+        <option value="500000">500000</option>
+        <option value="1000000">1000000</option>
+      </select>
+    </div>
+
+    <button class="btn-refresh" id="btn-refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M1 4v6h6"/><path d="M23 20v-6h-6"/>
+        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+      </svg>
+      Refresh
+    </button>
+    <button class="btn-connect"    id="btn-connect">Connect</button>
+    <button class="btn-disconnect" id="btn-disconnect" disabled>Disconnect</button>
+  </div>
+
+  <div class="status-pill" id="status-pill">
+    <span class="status-dot"></span>
+    <span id="status-text">Disconnected</span>
+  </div>
+</div>
+
+<!-- ── Main Content ────────────────────────────────────────────────────────── -->
+<div class="main-grid">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- Horizon -->
+    <div class="card horizon-card">
+      <div class="card-header">
+        <span class="card-title">Artificial Horizon</span>
+        <div class="att-values">
+          <span class="att-label">R</span><span class="att-val" id="disp-roll">--</span>
+          <span class="att-label">P</span><span class="att-val" id="disp-pitch">--</span>
+          <span class="att-label">Y</span><span class="att-val" id="disp-yaw">--</span>
+        </div>
+      </div>
+      <div class="adi-wrap">
+        <canvas id="adi-canvas" width="320" height="320"></canvas>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="card status-card">
+      <div class="card-header"><span class="card-title">System Status</span></div>
+      <div class="status-grid">
+        <div class="status-item"><span class="st-label">BMP</span><span class="st-val" id="val-bmp">--</span></div>
+        <div class="status-item"><span class="st-label">LOAD</span><span class="st-val" id="val-load">--</span></div>
+        <div class="status-item"><span class="st-label">PRESSURE</span><span class="st-val" id="val-pressure">--</span></div>
+        <div class="status-item"><span class="st-label">INPUT RATE</span><span class="st-val" id="val-irate">--</span></div>
+      </div>
+    </div>
+
+    <!-- Live Data -->
+    <div class="card live-card">
+      <div class="card-header"><span class="card-title">Live Data</span></div>
+      <div class="live-grid">
+        <div class="live-item"><span class="lv-label">Vibration</span><span class="lv-val" id="val-vib">--</span></div>
+        <div class="live-item"><span class="lv-label">Thrust</span><span class="lv-val" id="val-thrust">--</span></div>
+        <div class="live-item"><span class="lv-label">Roll</span><span class="lv-val" id="val-roll">--</span></div>
+        <div class="live-item"><span class="lv-label">Pitch</span><span class="lv-val" id="val-pitch">--</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <!-- Roll/Pitch Chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <span class="card-title">Attitude — Roll &amp; Pitch</span>
+        <div class="legend">
+          <span class="leg-dot" style="background:#2563eb"></span><span>Roll</span>
+          <span class="leg-dot" style="background:#db2777"></span><span>Pitch</span>
+        </div>
+      </div>
+      <canvas id="rp-chart" height="160"></canvas>
+    </div>
+
+    <!-- Vibration/Thrust Chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <span class="card-title">Vibration &amp; Thrust</span>
+        <div class="legend">
+          <span class="leg-dot" style="background:#d97706"></span><span>Vibration</span>
+          <span class="leg-dot" style="background:#16a34a"></span><span>Thrust</span>
+        </div>
+        <div class="chart-badges">
+          <span class="badge" id="badge-vib">VIB: --</span>
+          <span class="badge" id="badge-thrust">THR: -- kg</span>
+        </div>
+      </div>
+      <canvas id="vt-chart" height="160"></canvas>
+    </div>
+
+    <!-- Data Logging -->
+    <div class="card log-card">
+      <div class="card-header">
+        <span class="card-title">Data Logging</span>
+        <span class="log-status" id="log-status">● Not Logging</span>
+      </div>
+      <div class="log-controls">
+        <button class="btn-log start" id="btn-start-log">▶ Start Logging</button>
+        <button class="btn-log stop"  id="btn-stop-log">■ Stop Logging</button>
+        <button class="btn-log csv"   id="btn-download-csv">↓ Download CSV</button>
+      </div>
+      <div class="log-info" id="log-info">0 records collected</div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="card info-card">
+      <div class="card-header"><span class="card-title">Safety &amp; Usage</span></div>
+      <div class="info-body">
+        <div class="info-section">
+          <h4>1. Connection Safety</h4>
+          <p>Check Device Manager (Ctrl+X) for the correct COM port. Select the port and matching baud rate, then click Connect.</p>
+        </div>
+        <div class="info-section">
+          <h4>2. Data Format (Serial — 12 values)</h4>
+          <p>Positional CSV (no labels):</p>
+          <code>roll, pitch, yaw, vibration, thrust, pressure, load, bmp, v8, v9, v10, v11</code>
+          <p style="margin-top:4px">Or key:value pairs:</p>
+          <code>ROLL:0.0,PITCH:0.0,YAW:0.0,VIB:0.0000,THRUST:0,PRESSURE:0,LOAD:0,BMP:1013</code>
+        </div>
+        <div class="info-section">
+          <h4>3. Data Logging</h4>
+          <p>Click <em>Start Logging</em> to record. Click <em>Stop Logging</em> when done, then <em>Download CSV</em> to save.</p>
+        </div>
+        <div class="info-section">
+          <h4>4. Troubleshooting</h4>
+          <p>If connection fails, click Refresh Ports and retry. Check USB cable and driver installation.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="renderer.js"></script>
+</body>
+</html>

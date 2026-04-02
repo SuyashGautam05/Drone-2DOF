@@ -1,0 +1,5 @@
+/node_modules
+/electron/dist
+/electron/node_modules
+/electron/node_modules/@types
+/electron/node_modules/electron/*
